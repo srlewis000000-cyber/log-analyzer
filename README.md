@@ -1,50 +1,46 @@
 # Log Analyzer
 
-A couple scripts I wrote for parsing Linux auth logs and looking at failed SSH login attempts. I got curious about this after learning about brute force attacks in my CIS class and wanted to see what real log analysis looks like.
+Two scripts that parse Linux auth logs and summarize failed SSH login attempts.
 
 ## What's in here
 
-**analyze_logs.sh** - Bash script that greps through an auth log, pulls out all the failed SSH logins, counts them by source IP, and flags anyone who tried more than 5 times. Pretty straightforward but it does the job.
+**analyze_logs.sh**: a Bash script that pulls the failed SSH logins out of an auth log, counts them by source IP and flags any IP with more than 5 failed attempts.
 
-**log_report.py** - Python script that does a more detailed analysis. Reads the log and generates a report with:
-- Top source IPs (sorted by number of failed attempts)
-- Time of day distribution (little bar chart showing which hours had the most attempts)
+**log_report.py**: a Python script that prints a more detailed report:
+- Top source IPs, sorted by failed attempts
+- Attempts by hour of day, as a small text bar chart
 - Most targeted usernames
-- Summary stats
+- Summary counts
 
-**sample_auth.log** - A fake auth log I made up for testing. It's not from a real server, I just wrote it to look realistic so I could test the scripts. Has about 100 lines with a mix of failed and successful logins, a few IPs that are obvious repeat offenders, and different usernames being targeted.
+**sample_auth.log**: a synthetic auth log for testing (not from a real server). About 100 lines mixing failed and successful logins, a few repeat-offender IPs and a range of targeted usernames.
 
 ## How to run
 
-For the bash script:
+Bash script:
 ```bash
 chmod +x analyze_logs.sh
 ./analyze_logs.sh sample_auth.log
 ```
 
-For the Python report:
+Python report:
 ```bash
 python3 log_report.py sample_auth.log
 ```
 
-Both scripts default to `sample_auth.log` if you don't pass a filename.
-
-You can also point them at a real auth log if you have one:
+Both scripts use `sample_auth.log` if no file is given. They also work on a real log:
 ```bash
 ./analyze_logs.sh /var/log/auth.log
 python3 log_report.py /var/log/auth.log
 ```
 
-## What I learned
+## Why it's useful
 
-- Failed SSH logins show up in `/var/log/auth.log` on most Linux systems
-- Brute force attempts are way more common than I thought. Even on a home server you'd probably see random IPs trying root/admin/test passwords constantly
-- The "repeat offender" IPs in real life would be good candidates for firewall blocking or fail2ban rules
-- grep and regex go a long way for log analysis, you don't always need fancy tools
-- The time of day pattern is interesting because automated attacks tend to hit at all hours, while real users log in during business hours
+- Failed SSH logins are recorded in `/var/log/auth.log` on most Debian/Ubuntu systems.
+- IPs with many failed attempts are candidates for firewall blocks or fail2ban rules.
+- Automated attacks tend to arrive at all hours, so the hour-of-day chart helps separate them from normal logins.
 
 ## Requirements
 
 - Bash (for analyze_logs.sh)
 - Python 3 (for log_report.py)
-- No external packages needed, just standard library stuff
+- No external packages
